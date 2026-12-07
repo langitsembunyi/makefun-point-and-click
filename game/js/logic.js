@@ -4,7 +4,7 @@
    puzzle chain has no dead ends and that Captain Mara's radio lines track
    what the keeper has done. */
 const LOGIC = (() => {
-  const FLAGS = ["hasKey","cottageOpen","hasCloth","hasMatches","hasCan","canFull","lensClean","oilIn","lit"];
+  const FLAGS = ["hasKey","cottageOpen","hasCloth","hasMatches","hasCan","canFull","lensClean","oilIn","lit","catPetted"];
   const SCENES = ["dock","base","lamp","cottage"];
 
   function initialState(){
@@ -45,7 +45,11 @@ const LOGIC = (() => {
     { id:"pourOil", scene:"lamp", item:"can", req:{canFull:true, oilIn:false}, set:{oilIn:true, canFull:false},
       text:"Oil glugs into the reservoir. The wick drinks it up." },
     { id:"lightLamp", scene:"lamp", item:"matches", req:{lensClean:true, oilIn:true, hasMatches:true, lit:false}, set:{lit:true},
-      text:"The match flares. The wick catches, the flame steadies, and light floods the lens." }
+      text:"The match flares. The wick catches, the flame steadies, and light floods the lens." },
+    /* Optional kindness: petting the harbor cat never gates the puzzle —
+       it only gives Captain Mara one more thing to remember. */
+    { id:"petCat", scene:"dock", item:null, req:{catPetted:false}, set:{catPetted:true},
+      text:"You scratch the harbor cat behind the ears. She leans into your hand and purrs, loud as a small engine." }
   ];
   const byId = {}; ACTIONS.forEach(a => byId[a.id] = a);
 
@@ -117,14 +121,20 @@ const LOGIC = (() => {
   function toolsGathered(f){ return f.hasCloth && f.hasMatches && f.hasCan; }
   function radioLineFor(s){
     const f = s.f;
-    if (f.lit) return { speaker:CAPTAIN, text:"There she is — light on the water! We're turning for the channel. Thank you, keeper." };
-    if (f.oilIn) return { speaker:CAPTAIN, text:"Oil's in, glass is clean. One match, keeper. Light us home." };
-    if (f.lensClean) return { speaker:CAPTAIN, text:"Clean glass, you say? Then oil, and flame. We're holding off the rocks." };
-    if (f.canFull) return { speaker:CAPTAIN, text:"Oil ready. The lens wants cleaning too — soot eats half a beam." };
-    if (toolsGathered(f)) return { speaker:CAPTAIN, text:"Cloth, matches, can — that's the lot. Fill the can at the drum and climb." };
-    if (f.cottageOpen) return { speaker:CAPTAIN, text:"You're in. Tools, keeper: cloth, matches, oil can. The rocks are close tonight." };
-    if (f.hasKey) return { speaker:CAPTAIN, text:"A key? Good. The cottage door, then. We'll keep the horn quiet and wait." };
-    return { speaker:CAPTAIN, text:"Petrel to keeper: your light is gone and the rocks are near. Are you awake up there?" };
+    let text;
+    if (f.lit) text = f.catPetted
+      ? "There she is — light on the water! We're turning for the channel. Thank you, keeper — and tell that harbor cat her keeper came through."
+      : "There she is — light on the water! We're turning for the channel. Thank you, keeper.";
+    else if (f.oilIn) text = "Oil's in, glass is clean. One match, keeper. Light us home.";
+    else if (f.lensClean) text = "Clean glass, you say? Then oil, and flame. We're holding off the rocks.";
+    else if (f.canFull) text = "Oil ready. The lens wants cleaning too — soot eats half a beam.";
+    else if (toolsGathered(f)) text = "Cloth, matches, can — that's the lot. Fill the can at the drum and climb.";
+    else if (f.cottageOpen) text = "You're in. Tools, keeper: cloth, matches, oil can. The rocks are close tonight.";
+    else if (f.hasKey) text = "A key? Good. The cottage door, then. We'll keep the horn quiet and wait.";
+    else text = "Petrel to keeper: your light is gone and the rocks are near. Are you awake up there?";
+    /* Mara remembers the small kindnesses too, not just the milestones. */
+    if (f.catPetted && !f.lit) text += " And give that harbor cat a scratch from me — she only trusts keepers who come back.";
+    return { speaker:CAPTAIN, text };
   }
   const RADIO_EVENTS = {
     takeKey:     "Brass key, is it? Then the cottage, keeper. Hurry — the tide is turning.",
@@ -135,7 +145,8 @@ const LOGIC = (() => {
     fillCan:     "Heavy can, light heart. Up the stairs, keeper.",
     cleanLens:   "Clean glass! Now the oil, and we shall see your beam for miles.",
     pourOil:     "Oil in. Strike the match, keeper. We're watching for it.",
-    lightLamp:   "LIGHT! Petrel turning to port — keeper, you beautiful soul, we see it!"
+    lightLamp:   "LIGHT! Petrel turning to port — keeper, you beautiful soul, we see it!",
+    petCat:      "Was that the harbor cat purring? She never purrs for strangers. A keeper she trusts is a keeper who finishes the night — now, the light."
   };
   function radioEventFor(actionId){
     return RADIO_EVENTS[actionId] ? { speaker:CAPTAIN, text:RADIO_EVENTS[actionId] } : null;

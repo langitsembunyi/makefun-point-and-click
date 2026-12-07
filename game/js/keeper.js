@@ -46,29 +46,39 @@ const KEEPER = (() => {
     raf = requestAnimationFrame(step);
   }
 
-  /* The keeper, drawn around the feet point (0,0): coat, hat, lantern. */
+  /* The keeper, drawn around the feet point (0,0): long coat, red sou'wester,
+     lit lantern with a soft halo. Sized and outlined so the silhouette stays
+     readable even when a screenshot is shrunk to thumbnail width. */
   function svg(){
     const walking = !!target;
     const bob = walking ? Math.abs(Math.sin(walkPhase)) * 3 : 0;
-    const legSwing = walking ? Math.sin(walkPhase) * 9 : 0;
-    const scale = 1.04 + (pos.y - 430) / 800;   /* a touch of depth */
+    const legSwing = walking ? Math.sin(walkPhase) * 10 : 0;
+    const scale = 1.34 + (pos.y - 430) / 650;   /* a touch of depth */
     return `<g id="keeper" transform="translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) scale(${(facing*scale).toFixed(3)} ${scale.toFixed(3)})">
-      <ellipse cx="0" cy="2" rx="20" ry="5" fill="#000" opacity="0.35"/>
+      <ellipse cx="2" cy="2" rx="27" ry="6" fill="#000" opacity="0.4"/>
+      <ellipse cx="30" cy="-6" rx="34" ry="8" fill="#ffd98a" opacity="0.10"/>
       <g transform="translate(0 ${(-bob).toFixed(1)})">
-        <path d="M-6 -34 L${(-6+legSwing).toFixed(1)} 0 L2 0 L2 -34 Z" fill="#101c2a"/>
-        <path d="M2 -34 L${(4-legSwing).toFixed(1)} 0 L11 0 L9 -34 Z" fill="#0b1521"/>
-        <path d="M-13 -78 Q0 -86 13 -78 L16 -30 Q0 -24 -16 -30 Z" fill="#1d3550"/>
-        <path d="M-13 -78 Q0 -86 13 -78 L14 -58 Q0 -52 -14 -58 Z" fill="#274a66"/>
-        <path d="M12 -72 L24 -44" stroke="#1d3550" stroke-width="8" stroke-linecap="round"/>
-        <g transform="translate(27 -38)">
-          <rect x="-7" y="-9" width="14" height="18" rx="3" fill="#0f1f31" stroke="#f2b04e" stroke-width="2"/>
-          <circle cx="0" cy="0" r="4" fill="#ffd98a"/>
-          <circle cx="0" cy="0" r="17" fill="#ffd98a" opacity="0.14"/>
+        <path d="M-7 -36 L${(-7+legSwing).toFixed(1)} 0 L3 0 L3 -36 Z" fill="#101c2a"/>
+        <path d="M3 -36 L${(5-legSwing).toFixed(1)} 0 L13 0 L10 -36 Z" fill="#0b1521"/>
+        <path d="M-16 -82 Q0 -91 16 -82 L20 -30 Q0 -23 -20 -30 Z" fill="#1d3550" stroke="#9db4c6" stroke-width="1.6"/>
+        <path d="M-16 -82 Q0 -91 16 -82 L17 -60 Q0 -53 -17 -60 Z" fill="#2c5478"/>
+        <path d="M0 -84 L0 -28" stroke="#f2b04e" stroke-width="2" opacity="0.55"/>
+        <path d="M-16 -44 Q0 -38 20 -44 L20 -36 Q0 -30 -20 -36 Z" fill="#13283f"/>
+        <path d="M14 -76 L28 -46" stroke="#1d3550" stroke-width="9" stroke-linecap="round"/>
+        <g transform="translate(31 -40)">
+          <circle cx="0" cy="0" r="30" fill="#ffd98a" opacity="0.16">
+            <animate attributeName="opacity" values=".18;.11;.18" dur="2.8s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="0" cy="0" r="16" fill="#ffd98a" opacity="0.20"/>
+          <rect x="-8" y="-11" width="16" height="22" rx="3" fill="#0f1f31" stroke="#f2b04e" stroke-width="2.4"/>
+          <circle cx="0" cy="0" r="5" fill="#ffe9b0"/>
+          <path d="M-8 -11 Q0 -18 8 -11" fill="none" stroke="#f2b04e" stroke-width="2.4"/>
         </g>
-        <path d="M-12 -72 L-20 -46" stroke="#1d3550" stroke-width="8" stroke-linecap="round"/>
-        <circle cx="0" cy="-90" r="10" fill="#d9b48f"/>
-        <path d="M-14 -94 Q0 -104 14 -94 L16 -90 Q0 -96 -16 -90 Z" fill="#b3402f"/>
-        <path d="M-8 -100 Q0 -108 8 -100 L8 -94 L-8 -94 Z" fill="#b3402f"/>
+        <path d="M-14 -76 L-24 -48" stroke="#1d3550" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="0" cy="-95" r="11" fill="#e3c096"/>
+        <path d="M-17 -99 Q0 -111 17 -99 L19 -94 Q0 -101 -19 -94 Z" fill="#c94a33" stroke="#7e2a1c" stroke-width="1.4"/>
+        <path d="M-9 -106 Q0 -115 9 -106 L9 -99 L-9 -99 Z" fill="#c94a33" stroke="#7e2a1c" stroke-width="1.4"/>
+        <path d="M-9 -106 Q0 -112 9 -106" fill="none" stroke="#e87a5f" stroke-width="2"/>
       </g>
     </g>`;
   }

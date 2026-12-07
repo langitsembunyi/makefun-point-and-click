@@ -20,13 +20,32 @@ KEEPER.onFrame = () => {
 };
 
 function hotspotMarker(h){
-  const cx = h.x + h.w / 2, cy = h.y + Math.min(18, h.h / 2);
+  const cx = h.x + h.w / 2, cy = h.y + Math.min(20, h.h / 2);
+  /* Big, bright, double-ringed so "this can be used" survives thumbnail size. */
   return `<g class="marker" data-marker="${h.id}" transform="translate(${cx} ${cy})">
-    <circle r="7" fill="rgba(242,176,78,.25)" stroke="#f2b04e" stroke-width="2">
-      <animate attributeName="r" values="6;9;6" dur="2.2s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values=".95;.45;.95" dur="2.2s" repeatCount="indefinite"/>
+    <circle r="17" fill="none" stroke="#ffd98a" stroke-width="2.4" opacity="0.55">
+      <animate attributeName="r" values="13;21;13" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values=".6;.08;.6" dur="2.2s" repeatCount="indefinite"/>
     </circle>
-    <circle r="2.4" fill="#ffd98a"/>
+    <circle r="11" fill="rgba(255,217,138,.4)" stroke="#ffd98a" stroke-width="3.2">
+      <animate attributeName="r" values="9.5;13;9.5" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;.6;1" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="4.2" fill="#fff6d8" stroke="#c98a2d" stroke-width="1.4"/>
+  </g>`;
+}
+/* Screenshot staging may pin one hotspot's verb label beside its marker,
+   exactly as hovering it in play would show. */
+let stagedHover = null;   /* {hotspotId, text} */
+function stagedTooltip(h){
+  const cx = h.x + h.w / 2, cy = h.y + Math.min(20, h.h / 2);
+  const text = stagedHover.text;
+  const w = text.length * 8.4 + 26;
+  const bx = Math.max(10, Math.min(950 - w, cx - w / 2)), by = Math.max(8, cy - 64);
+  return `<g pointer-events="none">
+    <path d="M${cx} ${cy - 16} L${cx - 8} ${by + 34} L${cx + 8} ${by + 34} Z" fill="#0a1626" stroke="#f2b04e" stroke-width="2"/>
+    <rect x="${bx}" y="${by}" width="${w}" height="34" rx="8" fill="#0a1626" stroke="#f2b04e" stroke-width="2.4"/>
+    <text x="${bx + w / 2}" y="${by + 23}" text-anchor="middle" font-size="16.5" fill="#ffd98a" font-family="Georgia">${text}</text>
   </g>`;
 }
 function cursorText(h){
@@ -43,6 +62,10 @@ function render(){
     if (h.scene !== state.scene) continue;
     svg += hotspotMarker(h);
     svg += `<rect class="hotspot" data-hs="${h.id}" x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="8"><title>${h.label(state)}</title></rect>`;
+  }
+  if (stagedHover){
+    const h = HOTSPOTS.find(x => x.id === stagedHover.hotspotId && x.scene === state.scene);
+    if (h) svg += stagedTooltip(h);
   }
   svg += `<g id="keeperLayer">${KEEPER.svg()}</g>`;
   view.innerHTML = svg;
@@ -146,15 +169,18 @@ document.addEventListener("keydown", (e) => {
 (function stage(){
   const shot = new URLSearchParams(location.search).get("shot");
   if (shot === "cover"){
-    Object.assign(state.f, { hasKey:true, hasCloth:true });
+    Object.assign(state.f, { hasKey:true, hasCloth:true, catPetted:true });
     state.scene = "dock";
+    state.selected = "key";
+    stagedHover = { hotspotId:"cottageDoor", text:"Use Brass key on Cottage door" };
     KEEPER.place(410, 528);
+    hoverEl.textContent = stagedHover.text;
     narration = "Under the boat seat: a brass key. The cottage door is next — and the Petrel is waiting on your light.";
     RADIO.show(L.radioLineFor(state));
   } else if (shot === "cottage"){
     Object.assign(state.f, { hasKey:true, cottageOpen:true, hasCloth:true, hasMatches:true, hasCan:true });
     state.scene = "cottage";
-    KEEPER.place(540, 492);
+    KEEPER.place(452, 492);
     narration = "Cloth, matches, and the oil can. Everything the lamp needs — except oil in the can.";
     RADIO.show(L.radioLineFor(state));
   } else if (shot === "lamp"){
@@ -164,7 +190,7 @@ document.addEventListener("keydown", (e) => {
     narration = "The lens rings clear. Now the oil, then the flame.";
     RADIO.show(L.radioLineFor(state));
   } else if (shot === "win"){
-    Object.assign(state.f, { hasKey:true, cottageOpen:true, hasCloth:true, hasMatches:true, hasCan:true, lensClean:true, oilIn:true, lit:true });
+    Object.assign(state.f, { hasKey:true, cottageOpen:true, hasCloth:true, hasMatches:true, hasCan:true, lensClean:true, oilIn:true, lit:true, catPetted:true });
     state.scene = "lamp"; state.won = true;
     KEEPER.place(545, 520);
     narration = "The lamp burns again.";
