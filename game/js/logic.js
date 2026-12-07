@@ -4,7 +4,7 @@
    puzzle chain has no dead ends and that Captain Mara's radio lines track
    what the keeper has done. */
 const LOGIC = (() => {
-  const FLAGS = ["hasKey","cottageOpen","hasCloth","hasMatches","hasCan","canFull","lensClean","oilIn","lit","catPetted"];
+  const FLAGS = ["hasKey","cottageOpen","hasCloth","hasMatches","hasCan","canFull","lensClean","oilIn","lit","catPetted","logRead"];
   const SCENES = ["dock","base","lamp","cottage"];
 
   function initialState(){
@@ -49,7 +49,12 @@ const LOGIC = (() => {
     /* Optional kindness: petting the harbor cat never gates the puzzle —
        it only gives Captain Mara one more thing to remember. */
     { id:"petCat", scene:"dock", item:null, req:{catPetted:false}, set:{catPetted:true},
-      text:"You scratch the harbor cat behind the ears. She leans into your hand and purrs, loud as a small engine." }
+      text:"You scratch the harbor cat behind the ears. She leans into your hand and purrs, loud as a small engine." },
+    /* Optional memory: reading the keeper's log never gates the puzzle —
+       it gives Captain Mara a second thing to remember: the keeper's father
+       kept this light before him, and wrote the same log. */
+    { id:"readLog", scene:"cottage", item:null, req:{logRead:false}, set:{logRead:true},
+      text:"The log lies open. Your father's hand, forty years back: 'Lamp out. God help the shipping. Lit her by midnight.' Tonight's page is yours to finish." }
   ];
   const byId = {}; ACTIONS.forEach(a => byId[a.id] = a);
 
@@ -133,7 +138,9 @@ const LOGIC = (() => {
     else if (f.hasKey) text = "A key? Good. The cottage door, then. We'll keep the horn quiet and wait.";
     else text = "Petrel to keeper: your light is gone and the rocks are near. Are you awake up there?";
     /* Mara remembers the small kindnesses too, not just the milestones. */
+    if (f.lit && f.logRead) text += " Write it in the log, keeper. Your father would have.";
     if (f.catPetted && !f.lit) text += " And give that harbor cat a scratch from me — she only trusts keepers who come back.";
+    if (f.logRead && !f.lit) text += " That log of yours — your father wrote 'lit her by midnight' the night my father's ship came in. Finish his sentence tonight.";
     return { speaker:CAPTAIN, text };
   }
   const RADIO_EVENTS = {
@@ -146,7 +153,8 @@ const LOGIC = (() => {
     cleanLens:   "Clean glass! Now the oil, and we shall see your beam for miles.",
     pourOil:     "Oil in. Strike the match, keeper. We're watching for it.",
     lightLamp:   "LIGHT! Petrel turning to port — keeper, you beautiful soul, we see it!",
-    petCat:      "Was that the harbor cat purring? She never purrs for strangers. A keeper she trusts is a keeper who finishes the night — now, the light."
+    petCat:      "Was that the harbor cat purring? She never purrs for strangers. A keeper she trusts is a keeper who finishes the night — now, the light.",
+    readLog:     "Reading the log? Your father kept that book the night he lit this lamp for my father's ship. Two keepers, two storms. Light it again, keeper."
   };
   function radioEventFor(actionId){
     return RADIO_EVENTS[actionId] ? { speaker:CAPTAIN, text:RADIO_EVENTS[actionId] } : null;

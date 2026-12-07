@@ -16,7 +16,14 @@ const EXAMINES = {
   bed:"Your narrow bed. Sleep can wait until the light is back.",
   drumAfter:"The drum gurgles, still half full of oil.",
   lensAfter:"The lens rings clear. It only wants a flame now.",
-  reservoirFull:"The reservoir is full, the wick dark with oil. Strike a match."
+  reservoirFull:"The reservoir is full, the wick dark with oil. Strike a match.",
+  rocks:"The rocks. Black teeth in the swell, exactly where the channel bends. Without the light, the Petrel will find them the hard way.",
+  pierLantern:"The pier lantern, lit at dusk out of habit. A small light — but tonight, small lights are not enough.",
+  chart:"The channel chart, foxed at the edges. Someone — your father, by the hand — has inked the rocks in red and written: 'Light or wreck. No third road.'",
+  clock:"Five minutes to midnight. The tide turns at twelve, and the Petrel must be through the channel before it does.",
+  photo:"A photograph: your father, young, laughing beside a girl in oilskins. On the back, in pencil: 'M. — first storm, both lit.'",
+  plaque:"Brass, polished by forty years of sleeves. Names of the keepers before you, each with a year. Room at the bottom for one more.",
+  logAfter:"Tonight's page waits for its last line. You know how it should end."
 };
 /* stand: where the keeper walks before the hotspot answers (feet position).
    verb: what the cursor label promises — "Use", "Take", "Open", "Look". */
@@ -38,6 +45,10 @@ const HOTSPOTS = [
     act:st=>st.f.cottageOpen?{action:"enterCottage"}:{action:"openCottage"} },
   { scene:"dock", id:"lightDoor", x:806,y:360,w:52,h:112, stand:{x:832,y:500}, verb:()=>"Enter",
     label:()=>"Enter the lighthouse", act:()=>({action:"enterBase"}) },
+  { scene:"dock", id:"rocks", x:648,y:322,w:150,h:64, stand:{x:705,y:520}, verb:()=>"Look at",
+    label:()=>"The rocks", act:()=>({text:EXAMINES.rocks}) },
+  { scene:"dock", id:"lanternPost", x:514,y:378,w:44,h:96, stand:{x:536,y:528}, verb:()=>"Look at",
+    label:()=>"Pier lantern", act:()=>({text:EXAMINES.pierLantern}) },
   { scene:"base", id:"door", x:50,y:245,w:110,h:235, stand:{x:105,y:500}, verb:()=>"Leave by",
     label:()=>"Out to the dock", act:()=>({action:"exitBase"}) },
   { scene:"base", id:"window", x:295,y:105,w:180,h:160, stand:{x:385,y:500}, verb:()=>"Look through",
@@ -49,6 +60,8 @@ const HOTSPOTS = [
     label:()=>"Toolbox", act:()=>({text:EXAMINES.toolbox}) },
   { scene:"base", id:"stairs", x:765,y:120,w:190,h:360, stand:{x:815,y:470}, verb:()=>"Climb",
     label:()=>"Stairs to the lamp room", act:()=>({action:"upStairs"}) },
+  { scene:"base", id:"chart", x:530,y:82,w:165,h:125, stand:{x:612,y:500}, verb:()=>"Read",
+    label:()=>"Nautical chart", act:()=>({text:EXAMINES.chart}) },
   { scene:"cottage", id:"door", x:34,y:230,w:94,h:240, stand:{x:81,y:492}, verb:()=>"Leave by",
     label:()=>"Out to the dock", act:()=>({action:"exitCottage"}) },
   { scene:"cottage", id:"shelf", x:110,y:240,w:190,h:80, stand:{x:225,y:470}, verb:st=>st.f.hasCan?"Look at":"Take",
@@ -59,6 +72,13 @@ const HOTSPOTS = [
     act:st=>st.f.hasCloth?{text:"Tea gone cold. The log book lies open, waiting for a better ending."}:{action:"takeCloth"} },
   { scene:"cottage", id:"radio", x:502,y:288,w:92,h:80, stand:{x:540,y:492}, verb:()=>"Listen to",
     label:()=>"Radio — Captain Mara", act:()=>({radio:true}) },
+  { scene:"cottage", id:"logbook", x:390,y:328,w:80,h:40, stand:{x:430,y:492}, verb:st=>st.f.logRead?"Look at":"Read",
+    label:()=>"Keeper's log",
+    act:st=>st.f.logRead?{text:EXAMINES.logAfter}:{action:"readLog"} },
+  { scene:"cottage", id:"clock", x:686,y:86,w:68,h:68, stand:{x:720,y:470}, verb:()=>"Look at",
+    label:()=>"Wall clock", act:()=>({text:EXAMINES.clock}) },
+  { scene:"cottage", id:"photo", x:682,y:196,w:80,h:58, stand:{x:722,y:470}, verb:()=>"Look at",
+    label:()=>"Framed photograph", act:()=>({text:EXAMINES.photo}) },
   { scene:"cottage", id:"drawer", x:635,y:290,w:170,h:180, stand:{x:720,y:492}, verb:st=>st.f.hasMatches?"Look in":"Search",
     label:st=>st.f.hasMatches?"Drawer":"Search the drawer",
     act:st=>st.f.hasMatches?{text:"String, buttons, and a photograph of calmer seas."}:{action:"takeMatches"} },
@@ -75,7 +95,9 @@ const HOTSPOTS = [
   { scene:"lamp", id:"window", x:700,y:130,w:220,h:200, stand:{x:800,y:520}, verb:()=>"Look at",
     label:()=>"The ship", act:()=>({text:EXAMINES.shipLamp}) },
   { scene:"lamp", id:"stairs", x:26,y:370,w:170,h:120, stand:{x:110,y:500}, verb:()=>"Go down",
-    label:()=>"Stairs down", act:()=>({action:"downStairs"}) }
+    label:()=>"Stairs down", act:()=>({action:"downStairs"}) },
+  { scene:"lamp", id:"plaque", x:632,y:172,w:96,h:64, stand:{x:680,y:520}, verb:()=>"Read",
+    label:()=>"Keepers' plaque", act:()=>({text:EXAMINES.plaque}) }
 ];
 const WRONG_ITEM = {
   key:"The key does not help here.",

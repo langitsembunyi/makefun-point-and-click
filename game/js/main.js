@@ -96,7 +96,12 @@ function onSelectItem(id){
 }
 function onHotspot(h){
   AUDIO.ensure();
-  /* The keeper walks to the hotspot first; it answers on arrival. */
+  /* Answer at once: the cursor label names the target and its marker
+     flashes hot in the same frame as the click, before the walk begins. */
+  hoverEl.textContent = cursorText(h);
+  const m = view.querySelector(`[data-marker="${h.id}"]`);
+  if (m) m.classList.add("hot");
+  AUDIO.blip(520, .05, .04);
   KEEPER.walkTo(h.stand.x, h.stand.y, () => resolveHotspot(h));
 }
 function resolveHotspot(h){
@@ -169,30 +174,36 @@ document.addEventListener("keydown", (e) => {
 (function stage(){
   const shot = new URLSearchParams(location.search).get("shot");
   if (shot === "cover"){
-    Object.assign(state.f, { hasKey:true, hasCloth:true, catPetted:true });
+    /* A real, reachable moment: tools gathered, cottage window warm behind,
+       keeper crossing the pier to the tower door, cat purring, ship waiting. */
+    Object.assign(state.f, { hasKey:true, cottageOpen:true, hasCloth:true, hasMatches:true, hasCan:true, catPetted:true });
     state.scene = "dock";
-    state.selected = "key";
-    stagedHover = { hotspotId:"cottageDoor", text:"Use Brass key on Cottage door" };
-    KEEPER.place(410, 528);
+    stagedHover = { hotspotId:"lightDoor", text:"Enter the lighthouse" };
+    KEEPER.place(728, 545); KEEPER.face(1);
     hoverEl.textContent = stagedHover.text;
-    narration = "Under the boat seat: a brass key. The cottage door is next — and the Petrel is waiting on your light.";
+    narration = "Cloth, matches, oil can — everything gathered. The tower door is next, and the Petrel is holding off the rocks.";
     RADIO.show(L.radioLineFor(state));
   } else if (shot === "cottage"){
-    Object.assign(state.f, { hasKey:true, cottageOpen:true, hasCloth:true, hasMatches:true, hasCan:true });
+    Object.assign(state.f, { hasKey:true, cottageOpen:true, hasCloth:true, hasMatches:true, hasCan:true, logRead:true });
     state.scene = "cottage";
-    KEEPER.place(452, 492);
+    stagedHover = { hotspotId:"radio", text:"Listen to Radio — Captain Mara" };
+    KEEPER.place(452, 492); KEEPER.face(1);
+    hoverEl.textContent = stagedHover.text;
     narration = "Cloth, matches, and the oil can. Everything the lamp needs — except oil in the can.";
     RADIO.show(L.radioLineFor(state));
   } else if (shot === "lamp"){
-    Object.assign(state.f, { hasKey:true, cottageOpen:true, hasCloth:true, hasMatches:true, hasCan:true, canFull:true, lensClean:true });
+    Object.assign(state.f, { hasKey:true, cottageOpen:true, hasCloth:true, hasMatches:true, hasCan:true, canFull:true, lensClean:true, logRead:true });
     state.scene = "lamp";
-    KEEPER.place(400, 520);
+    state.selected = "can";
+    stagedHover = { hotspotId:"reservoir", text:"Use Oil can on Oil reservoir" };
+    KEEPER.place(368, 535); KEEPER.face(1);
+    hoverEl.textContent = stagedHover.text;
     narration = "The lens rings clear. Now the oil, then the flame.";
     RADIO.show(L.radioLineFor(state));
   } else if (shot === "win"){
-    Object.assign(state.f, { hasKey:true, cottageOpen:true, hasCloth:true, hasMatches:true, hasCan:true, lensClean:true, oilIn:true, lit:true, catPetted:true });
+    Object.assign(state.f, { hasKey:true, cottageOpen:true, hasCloth:true, hasMatches:true, hasCan:true, lensClean:true, oilIn:true, lit:true, catPetted:true, logRead:true });
     state.scene = "lamp"; state.won = true;
-    KEEPER.place(545, 520);
+    KEEPER.place(545, 520); KEEPER.face(1);
     narration = "The lamp burns again.";
     RADIO.show(L.radioLineFor(state));
   } else {

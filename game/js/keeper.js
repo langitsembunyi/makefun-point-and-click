@@ -4,8 +4,8 @@
    keeper to its stand point first; the interaction fires on arrival.
    Walks are short and quick so the pacing never leaves the player waiting. */
 const KEEPER = (() => {
-  const SPEED = 460;          /* viewBox units per second */
-  const MAX_WALK_MS = 750;    /* hard cap: no walk ever feels like waiting */
+  const SPEED = 540;          /* viewBox units per second */
+  const MAX_WALK_MS = 600;    /* hard cap: no walk ever feels like waiting */
   let pos = { x:660, y:528 };
   let target = null;          /* {x, y, done} */
   let facing = -1;            /* -1 left, 1 right */
@@ -15,6 +15,7 @@ const KEEPER = (() => {
   let onFrame = null;         /* redraw callback set by main */
 
   function place(x, y){ pos = { x, y }; target = null; }
+  function face(dir){ facing = dir < 0 ? -1 : 1; if (onFrame) onFrame(); }
   function position(){ return pos; }
   function isWalking(){ return !!target; }
 
@@ -53,35 +54,39 @@ const KEEPER = (() => {
     const walking = !!target;
     const bob = walking ? Math.abs(Math.sin(walkPhase)) * 3 : 0;
     const legSwing = walking ? Math.sin(walkPhase) * 10 : 0;
-    const scale = 1.34 + (pos.y - 430) / 650;   /* a touch of depth */
+    const scale = 1.52 + (pos.y - 430) / 520;   /* foreground presence, a touch of depth */
     return `<g id="keeper" transform="translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) scale(${(facing*scale).toFixed(3)} ${scale.toFixed(3)})">
-      <ellipse cx="2" cy="2" rx="27" ry="6" fill="#000" opacity="0.4"/>
-      <ellipse cx="30" cy="-6" rx="34" ry="8" fill="#ffd98a" opacity="0.10"/>
+      <ellipse cx="2" cy="2" rx="30" ry="6.5" fill="#000" opacity="0.45"/>
+      <ellipse cx="18" cy="-2" rx="52" ry="10" fill="#ffd98a" opacity="0.13"/>
       <g transform="translate(0 ${(-bob).toFixed(1)})">
         <path d="M-7 -36 L${(-7+legSwing).toFixed(1)} 0 L3 0 L3 -36 Z" fill="#101c2a"/>
         <path d="M3 -36 L${(5-legSwing).toFixed(1)} 0 L13 0 L10 -36 Z" fill="#0b1521"/>
-        <path d="M-16 -82 Q0 -91 16 -82 L20 -30 Q0 -23 -20 -30 Z" fill="#1d3550" stroke="#9db4c6" stroke-width="1.6"/>
+        <path d="M-16 -82 Q0 -91 16 -82 L20 -30 Q0 -23 -20 -30 Z" fill="#1d3550" stroke="#c7d8e8" stroke-width="2.1"/>
         <path d="M-16 -82 Q0 -91 16 -82 L17 -60 Q0 -53 -17 -60 Z" fill="#2c5478"/>
+        <path d="M15 -80 L19 -34" stroke="#ffd98a" stroke-width="2.2" opacity="0.5"/>
         <path d="M0 -84 L0 -28" stroke="#f2b04e" stroke-width="2" opacity="0.55"/>
+        <path d="M-13 -86 Q0 -80 13 -86 L11 -76 Q0 -71 -11 -76 Z" fill="#e87a5f"/>
         <path d="M-16 -44 Q0 -38 20 -44 L20 -36 Q0 -30 -20 -36 Z" fill="#13283f"/>
         <path d="M14 -76 L28 -46" stroke="#1d3550" stroke-width="9" stroke-linecap="round"/>
         <g transform="translate(31 -40)">
-          <circle cx="0" cy="0" r="30" fill="#ffd98a" opacity="0.16">
-            <animate attributeName="opacity" values=".18;.11;.18" dur="2.8s" repeatCount="indefinite"/>
+          <circle cx="0" cy="0" r="38" fill="#ffd98a" opacity="0.17">
+            <animate attributeName="opacity" values=".2;.12;.2" dur="2.8s" repeatCount="indefinite"/>
           </circle>
-          <circle cx="0" cy="0" r="16" fill="#ffd98a" opacity="0.20"/>
-          <rect x="-8" y="-11" width="16" height="22" rx="3" fill="#0f1f31" stroke="#f2b04e" stroke-width="2.4"/>
-          <circle cx="0" cy="0" r="5" fill="#ffe9b0"/>
-          <path d="M-8 -11 Q0 -18 8 -11" fill="none" stroke="#f2b04e" stroke-width="2.4"/>
+          <circle cx="0" cy="0" r="19" fill="#ffd98a" opacity="0.22"/>
+          <rect x="-9" y="-12" width="18" height="24" rx="3" fill="#0f1f31" stroke="#f2b04e" stroke-width="2.6"/>
+          <circle cx="0" cy="0" r="5.5" fill="#ffe9b0"/>
+          <path d="M-9 -12 Q0 -20 9 -12" fill="none" stroke="#f2b04e" stroke-width="2.6"/>
         </g>
         <path d="M-14 -76 L-24 -48" stroke="#1d3550" stroke-width="9" stroke-linecap="round"/>
         <circle cx="0" cy="-95" r="11" fill="#e3c096"/>
+        <path d="M-8 -90 Q0 -82 8 -90 L6 -84 Q0 -88 -6 -84 Z" fill="#9db4c6"/>
+        <circle cx="4" cy="-96" r="1.5" fill="#13283f"/>
         <path d="M-17 -99 Q0 -111 17 -99 L19 -94 Q0 -101 -19 -94 Z" fill="#c94a33" stroke="#7e2a1c" stroke-width="1.4"/>
         <path d="M-9 -106 Q0 -115 9 -106 L9 -99 L-9 -99 Z" fill="#c94a33" stroke="#7e2a1c" stroke-width="1.4"/>
         <path d="M-9 -106 Q0 -112 9 -106" fill="none" stroke="#e87a5f" stroke-width="2"/>
       </g>
     </g>`;
   }
-  return { place, position, isWalking, walkTo, svg,
+  return { place, face, position, isWalking, walkTo, svg,
            set onFrame(fn){ onFrame = fn; } };
 })();
